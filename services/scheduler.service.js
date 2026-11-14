@@ -30,12 +30,12 @@ const buildMissas = async (month) => {
     const missas = [];
     const diasDeMissa = await getDiasDeMissa();
     const auxDate = new Date();
-    //auxDate.setMonth(month);
+    auxDate.setDate(1);
+    auxDate.setMonth(month);
     let allPerson = new Set();
     auxDate.setFullYear(verifyMonthIfMonthIsFromNextYear(month, auxDate));
     for(let date = 1; date <= getLastDayOfMonth(); date++) {
         auxDate.setDate(date);
-        auxDate.setMonth(month);
         console.log(`month deveria ser 10: ${auxDate.getMonth()}`)
         const massDays = howManyMassDays(auxDate, diasDeMissa);
         console.log(`dia ${date} possui ${massDays.length} missas`)
@@ -45,7 +45,7 @@ const buildMissas = async (month) => {
             allPerson = allPerson.union(new Set(getMembersOfAnswer(disponiveis)));
             missas.push({
                 dia: date, 
-                horario: String(diaDeMissa.horario.hora).padStart(2, '0') + ":" + 
+                horario: String(diaDeMissa.horario.hora).padStart(2, '0') + "h" + 
                 String(diaDeMissa.horario.minutos).padStart(2, '0'),
                 diaDeMissa: diaDeMissa,
                 escalacao: [],

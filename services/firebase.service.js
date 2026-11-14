@@ -64,21 +64,16 @@ export const getDisponiveisDia = async(diaDeMissa, month, dayOfMonth) => {
         collection(db, collectionsName.disponibilidades), 
         where('mes', '==', month),
         where('diaDeMissa', '==', diaDeMissaRef),
-        //where('dias', 'array-contains', dayOfMonth)
+        where('dias', 'array-contains', dayOfMonth)
     )
     const disponibilidades = [];
     const disponibilidadesBd = await getDocs(q);
     disponibilidadesBd.forEach(doc => {
         const data = doc.data();
-        console.log(data.dias);
-        console.log(diaDeMissa);
-        console.log(`dayOfMonth: ${dayOfMonth}`);
-        if (data.dias.includes(dayOfMonth)) {
-            disponibilidades.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        }
+        disponibilidades.push({
+            id: doc.id,
+            ...doc.data()
+        });
     });
     return disponibilidades;
 };
