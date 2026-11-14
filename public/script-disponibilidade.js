@@ -18,6 +18,27 @@ const mapIntToDayWeek = {
     6: 'Sábado',
 };
 
+const monthsInStr = {
+    0: 'Janeiro',
+    1: 'Fevereiro',
+    2: 'Março',
+    3: 'Abril',
+    4: 'Maio',
+    5: 'Junho',
+    6: 'Julho',
+    7: 'Agosto',
+    8: 'Setembro',
+    9: 'Outubro',
+    10: 'Novembro',
+    11: 'Dezembro',
+};
+
+const formsTitle = "Pastoral da Acolhida";
+const formsDescription = `Lembramos a todos que, no intuito de não sobrecarregar ninguém, cada
+                 membro servirá, no máximo, duas vezes ao mês. Em casos de indisponibilidade de servir,
+                 por gentileza, informem com antecedência para que sejam realizadas as devidas
+                 substituições.`;
+
 let days = {};
 let daysSelected  = {};
 let monthSelected = -1;
@@ -134,6 +155,7 @@ async function main() {
         showErrorScreen("O mês para qual está sendo feita a escalação não está definido. 😟");
         return;
     }
+    initFormsHeader(monthSelected);
     console.log(`Escalação para o mês ${monthSelected}`);
     baseUrl = window.location.origin;
     await getDaysOfMass();
@@ -141,6 +163,22 @@ async function main() {
     const response = await getMassGroups();
     setMassGroupsInUI(response.groups);
     addEventListenerOnSubmitButton();
+}
+
+function initFormsHeader(monthSeleted) {
+    const formsHeader = document.getElementById('forms-header');
+    formsHeader.innerHTML = `
+            <h4>${formsTitle}</h4>
+             <p> 
+                Formulário de disponibilidade da Pastoral da Acolhida para o mês 
+                de ${monthsInStr[monthSelected]}.<br>
+             </p>
+             <p>
+               <b>
+                ${formsDescription} 
+               </b>
+             </p>
+    `;
 }
 
 function addEventListenerOnSubmitButton() {
@@ -253,10 +291,10 @@ function setDaysInUI(days) {
         a.appendChild(input);
         a.appendChild(label);
         a.id = dayId;
-        a.addEventListener("click", selectDay);
+        a.addEventListener("click", handleMassDayClickEvent);
         a.classList.add('checkbox-container');
         const daysDiv = document.createElement("div");
-        daysDiv.classList.add("daysOfMissaContainer");
+        daysDiv.classList.add("days-of-missa-container");
         daysDiv.id = `daysDiv:${dayId}`;
         const div = document.createElement("div");
         div.appendChild(a);
@@ -272,9 +310,11 @@ const ehAnoBissexto = () => {
 
 const getLastDayOfMonth = (monthSelected) => {
     let lastDay = -1;
-    if([0, 2, 4, 6, 7, 9, 11].includes(monthSelected)) {
+    const monthsThatHaveThirtyOneDays = [0, 2, 4, 6, 7, 9, 11];
+    const february = 1;
+    if(monthsThatHaveThirtyOneDays.includes(monthSelected)) {
         lastDay = 31;
-    } else if(monthSelected == 1) {
+    } else if(monthSelected == february) {
         lastDay = ehAnoBissexto() ? 29 : 28;
     } else {
         lastDay = 30;
@@ -282,19 +322,14 @@ const getLastDayOfMonth = (monthSelected) => {
     return lastDay;
 };
 
-function selectDay() {
+function handleMassDayClickEvent() {
     const checkbox = document.getElementById(`check:${this.id}`);
-    if(checkbox.checked) {
-        daysSelected[this.id] = [];
-        removeDaysSelected(this.id);
-    } else {
-        daysSelected[this.id] = [];
-        showDaysSelected(this.id);
-    }
+    daysSelected[this.id] = [];
+    checkbox.checked ? removeDaysSelectedFromUi(this.id) : showDaysSelected(this.id);
     checkbox.checked = !checkbox.checked;
 }
 
-function removeDaysSelected(id) {
+function removeDaysSelectedFromUi(id) {
     const daysDiv = document.getElementById(`daysDiv:${id}`);
     daysDiv.innerHTML = '';
 }
@@ -310,14 +345,22 @@ function showDaysSelected (id) {
         auxDate.setMonth(monthSelected);
         auxDate.setDate(i);
         if(auxDate.getDay() == daySelected.horario.dia) {
-            const dayButton = document.createElement("button");
-            dayButton.addEventListener("click", addDaySelected);
-            dayButton.id = `${id}:${i}`;
-            dayButton.classList.add("day-of-missa-button");
-            dayButton.classList.add("day-selected");
-            dayButton.textContent = i;
-            daysDiv.appendChild(dayButton);
+            const dayButton2 = document.createElement("input");
+            dayButton2.type = "checkbox";
+            dayButton2.addEventListener("click", addDaySelected);
+            //const dayButton = document.createElement("button");
+            //dayButton.addEventListener("click", addDaySelected);
+            dayButton2.id = `${id}:${i}`;
+            dayButton2.checked = true;
+            //dayButton.classList.add("day-of-missa-button");
+            //dayButton.classList.add("day-selected");
+            //dayButton.textContent = i;
+            daysDiv.appendChild(dayButton2);
             daysSelected[id].push(i);
+            const labelDay = document.createElement("label");
+            labelDay.for = dayButton2.id;
+            labelDay.innerText = i;
+            daysDiv.appendChild(labelDay);
         }
     }
 };

@@ -41,6 +41,15 @@
     border-bottom: 1px solid rgb(218, 220, 224);
 }
 
+.input:focus {
+  outline: none;
+  border-bottom: 2px solid rgb(253, 87, 242);
+}
+
+input[type="checkbox"] {
+  accent-color: rgb(255, 161, 249);
+}
+
 .footer {
     flex: 10;
     display: flex;
@@ -98,6 +107,10 @@ body {
     border-color: rgb(250, 4, 238);
     border-radius: 50%;
     margin: 5px;
+}
+
+.days-of-missa-container {
+    margin-left: 20px;
 }
 
 .day-selected {

@@ -4,28 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f76ef0">
+    <meta name="apple-mobile-web-app-status-bar-style" content="#f76ef0">
     <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
     <title>Escalação Acolhida - Picuí</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=check_box" />
 </head>
 <body>
     <div class="img-container">
         <img src="./assets/pastoral-image.jpeg" alt="pastoral-image" class="img">
     </div>
     <div id="forms-description">
-        <div class="card">
-            <h4>Pastoral da Acolhida</h4>
-            <p>
-                Formulário de disponibilidade da Pastoral da Acolhida para o mês de novembro.<br> 
-            </p>
-            <p>
-              <b>
-                Lembramos a todos que, no intuito de não sobrecarregar ninguém, cada
-                membro servirá, no máximo, duas vezes ao mês. Em casos de indisponibilidade de servir,
-                por gentileza, informem com antecedência para que sejam realizadas as devidas
-                substituições.
-              </b>
-            </p>
+        <div class="card" id="forms-header">
         </div>
     </div>
     <div id="error-screen"></div>
@@ -40,7 +30,7 @@
         <div class="card card-disponibilidade" id="days-container"></div>
         <div id="groups-content"></div>
         <div class="card">
-            <input type="text" placeholder="observação" id="obs">
+            <input type="text" placeholder="observação" id="obs" class="input">
         </div>
         <div class="footer">
             <button class="button" id="submit-button">
