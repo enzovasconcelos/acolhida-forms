@@ -170,6 +170,7 @@ const getMissasOfGroup = async (groupId) => {
             docs.forEach(d => {
                 missas.push({
                     id: d.id,
+                    dateObj: d.data().date.toDate(),
                     ...d.data()
                 });
             });
