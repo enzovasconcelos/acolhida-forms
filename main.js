@@ -62,6 +62,10 @@ async function updateDisponibilidades(name, daysSelected, monthSelected) {
     });
 }
 
+const isMonthInvalid = month => {
+    return month == NaN || month < 0 || month > 11;
+};
+
 app.post('/submit', async (req, res) => {
     let { name, obs, daysSelected, monthSelected, massSelecteds } = req.body;
     console.debug('name:', name)
@@ -69,7 +73,7 @@ app.post('/submit', async (req, res) => {
     console.debug('monthSelected:', monthSelected)
     console.debug('massSelecteds:', massSelecteds)
     console.debug('obs', obs)
-    if(!name || !daysSelected || !monthSelected) {
+    if(!name || !daysSelected || isMonthInvalid(monthSelected)) {
         res.status(400).json({
             success: false,
             message: 'Name, days selected or month undefineds'

@@ -26,7 +26,9 @@ const collectionsName = {
     disponibilidades: 'disponibilidades',
     servidores: 'servidores',
     diasDeMissa: 'diasDeMissa',
-    observations: 'observations'
+    observations: 'observations',
+    missas: 'missas',
+    disponibilidadesMissa: 'disponibilidadesMissa'
 }
 
 const getDisponibilidades = async (servidor, month) => {
@@ -58,7 +60,7 @@ const getDisponibilidadesServidor = async (servidor) => {
     return disponibilidades;
 };
 
-export const getDisponiveisDia = async(diaDeMissa, month, dayOfMonth) => {
+export const getDisponiveisDia = async (diaDeMissa, month, dayOfMonth) => {
     const diaDeMissaRef = doc(db, collectionsName.diasDeMissa, diaDeMissa.id);
     const q = query(
         collection(db, collectionsName.disponibilidades), 
@@ -76,6 +78,23 @@ export const getDisponiveisDia = async(diaDeMissa, month, dayOfMonth) => {
         });
     });
     return disponibilidades;
+};
+
+export const getDisponiveisOfFixedMass = async (fixedMass) => {
+    const fixedMassRef = doc(db, collectionsName.missas, fixedMass.id);
+    const q = query(
+        collection(db, collectionsName.disponibilidadesMissa), 
+        where('massSelectedRef', '==', fixedMassRef)
+    );
+    const docs = await getDocs(q);
+    const available = [];
+    docs.forEach(ref => {
+        available.push({
+            servidor: { id: ref.data().servidorName }
+        });
+    });
+    
+    return available;
 };
 
 export const deleteOldDisponibilidades = async (name, month) => {
@@ -122,6 +141,22 @@ export const getDaysOfMass = async () => {
         days[doc.id] = doc.data();
     });
     return days;
+};
+
+export const getFixedMasses = async () => {
+    const q = query(
+        collection(db, collectionsName.missas)
+    );
+    const docs = await getDocs(q);
+    const fixedMasses = [];
+    docs.forEach(mass => {
+        fixedMasses.push({
+            id: mass.id,
+            ...mass.data()
+        });
+    });
+    
+    return fixedMasses;
 };
 
 const getMissasOfGroup = async (groupId) => {
@@ -242,18 +277,25 @@ async function getMemberNotes(memberName, month) {
     return notes;
 }
 
+async function getMassOfAvailability(availability) {
+    const mass = await getDoc(availability.massSelectedRef);
+    return {
+        ...mass.data()
+    };
+}
+
 export async function getAvailabilityOfMember(memberName, month) {
-    const memberRef = doc(db, collectionsName.servidores, memberName)
-    const q = query(
+    const memberRef = doc(db, collectionsName.servidores, memberName);
+    const q1 = query(
         collection(db, collectionsName.disponibilidades), 
         where('servidor', '==', memberRef), 
         where('mes', '==', month)
     );
-    const docs = await getDocs(q);
+    const docs1 = await getDocs(q1);
     
     const memberAvailability = [];
     const diaDeMissaPromises = [];
-    docs.forEach(async d => {
+    docs1.forEach(async d => {
         const data = d.data();
         memberAvailability.push(data);
         diaDeMissaPromises.push(getDoc(data.diaDeMissa));
@@ -263,6 +305,26 @@ export async function getAvailabilityOfMember(memberName, month) {
     for (let i = 0; i < massDays.length; i++) {
         memberAvailability[i].diaDeMissa = massDays[i].data();
     }
+    
+    const q2 = query(
+        collection(db, collectionsName.disponibilidadesMissa),
+        where('monthSelected', '==', month),
+        where('servidorName', '==', memberName)
+    );
+    const docs2 = await getDocs(q2);
+    docs2.forEach(async availability => {
+        const mass = await getMassOfAvailability(availability.data());
+        memberAvailability.push({
+            dias: [mass.date.toDate().getDate()],
+            diaDeMissa: {
+                horario: {
+                    hora: mass.date.toDate().getHours(),
+                    minutos: mass.date.toDate().getMinutes(),
+                    dia: mass.date.toDate().getDay()
+                }
+            }
+        });
+    });
     return { 
         memberAvailability,
         memberNotes: await getMemberNotes(memberName, month)
