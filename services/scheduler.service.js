@@ -1,14 +1,15 @@
-import { getDiasDeMissa, getDisponiveisDia } from './firebase.service.js';
+import { getDiasDeMissa, getDisponiveisDia, getFixedMasses, getDisponiveisOfFixedMass } from './firebase.service.js';
 
 const LIMITE_SERVINDO = 4;
 const LIMITE_ESCALACAO = 2;
 const MONTHS_THAT_HAVE_31_DAYS = [0, 2, 4, 6, 7, 9, 11];
 
 const getLastDayOfMonth = (monthSelected) => {
+    const fevereiro = 1;
     let lastDay = -1;
     if(MONTHS_THAT_HAVE_31_DAYS.includes(monthSelected)) {
         lastDay = 31;
-    } else if(monthSelected == 1) {
+    } else if(monthSelected == fevereiro) {
         lastDay = ehAnoBissexto() ? 29 : 28;
     } else {
         lastDay = 30;
@@ -26,15 +27,52 @@ const verifyMonthIfMonthIsFromNextYear = (targetMonth, currentDate) => {
         : currentDate.getFullYear();
 };
 
+const formatHourByDate = () => {
+    return "fixedHour"; //TODO: implement here
+};
+
+const getFixedMassesOfDay = (fixedMasses, date) => {
+    console.log(fixedMasses[0].date.toDate());
+    console.log(typeof(fixedMasses[0].date.toDate()));
+    const massOfDay = fixedMasses.find(mass => mass.date.toDate().getDate() == date);
+    console.log(`massOfDay: ${massOfDay}`);
+    return massOfDay;
+};
+
 const buildMissas = async (month) => {
     const missas = [];
     const diasDeMissa = await getDiasDeMissa();
+    const fixedMasses = await getFixedMasses();
+    console.log(`fixedMasses: ${fixedMasses}`);
     const auxDate = new Date();
     auxDate.setDate(1);
     auxDate.setMonth(month);
     let allPerson = new Set();
     auxDate.setFullYear(verifyMonthIfMonthIsFromNextYear(month, auxDate));
     for(let date = 1; date <= getLastDayOfMonth(); date++) {
+
+        // case 1: fixed mass
+        const fixedMass = getFixedMassesOfDay(fixedMasses, date);
+        if(fixedMass != null) {
+            console.log(`get fixed mass in day ${date}: ${fixedMass.id}`);
+            const horario = {
+                hora: fixedMass.date.toDate().getHours(),
+                minutos: fixedMass.date.toDate().getMinutes(),
+                dia: fixedMass.date.toDate().getDay()
+            };
+            missas.push({
+                dia: date,
+                diaDeMissa: {
+                    horario
+                },
+                horario: formatHour(horario),
+                escalacao: [],
+                disponiveis: await getDisponiveisOfFixedMass(fixedMass)
+            });
+            continue;
+        }
+
+        // case 2: building mass of a day of mass (repeat weekly)
         auxDate.setDate(date);
         console.log(`month deveria ser 10: ${auxDate.getMonth()}`)
         const massDays = howManyMassDays(auxDate, diasDeMissa);
@@ -45,8 +83,7 @@ const buildMissas = async (month) => {
             allPerson = allPerson.union(new Set(getMembersOfAnswer(disponiveis)));
             missas.push({
                 dia: date, 
-                horario: String(diaDeMissa.horario.hora).padStart(2, '0') + "h" + 
-                String(diaDeMissa.horario.minutos).padStart(2, '0'),
+                horario: formatHour(diaDeMissa.horario),
                 diaDeMissa: diaDeMissa,
                 escalacao: [],
                 disponiveis: disponiveis 
@@ -55,6 +92,10 @@ const buildMissas = async (month) => {
     }
 
     return [missas, allPerson];
+}
+
+function formatHour(horario) {
+    return String(horario.hora).padStart(2, '0') + "h" + String(horario.minutos).padStart(2, '0');
 }
 
 function getMembersOfAnswer(answer) {
@@ -120,6 +161,7 @@ function limiteUltrapassado(person, escalacao, contagemPessoasServindo) {
             || (contagemPessoasServindo[person] >= LIMITE_ESCALACAO);
 }
 
+// By mass
 function fillEscalacao(disponiveis, escalacao, contagem) {
     while(disponiveis.length > 0 && contarServindo(escalacao) < LIMITE_SERVINDO) {
         let indiceAleatorio = getIndiceAleatorio(disponiveis);
