@@ -233,7 +233,7 @@ function addMissasOfGroup(idList, group) {
         input.addEventListener('click', selectMassByCheck)
         input.id = `checkbox:${m.id}`;
         const label = document.createElement("span");
-        const date = new Date(m.date.nanoseconds);
+        const date = new Date(m.dateObj);
         label.innerText = `${mapIntToDayWeek[date.getDay()]}, dia ${String(date.getDate()).padStart(2, '0')}`
         label.innerText += `/${String(date.getMonth() + 1).padStart(2, '0')}`;
         const minutesStr = date.getMinutes() == 0 ? '' : `:${String(date.getMinutes()).padStart(2, '0')}`;
