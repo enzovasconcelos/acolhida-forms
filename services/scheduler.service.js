@@ -23,12 +23,10 @@ const ehAnoBissexto = () => {
 }
 
 const verifyMonthIfMonthIsFromNextYear = (targetMonth, currentDate) => {
+    console.log("target: ", targetMonth);
+    console.log("current month: ", currentDate.getMonth());
     return targetMonth < currentDate.getMonth() ? currentDate.getFullYear() + 1
         : currentDate.getFullYear();
-};
-
-const formatHourByDate = () => {
-    return "fixedHour"; //TODO: implement here
 };
 
 const getFixedMassesOfDay = (fixedMasses, date) => {
@@ -45,10 +43,11 @@ const buildMissas = async (month) => {
     const fixedMasses = await getFixedMasses();
     console.log(`fixedMasses: ${fixedMasses}`);
     const auxDate = new Date();
+    auxDate.setFullYear(verifyMonthIfMonthIsFromNextYear(month, auxDate));
+    console.log(`year: ${auxDate.getFullYear()}`);
     auxDate.setDate(1);
     auxDate.setMonth(month);
     let allPerson = new Set();
-    auxDate.setFullYear(verifyMonthIfMonthIsFromNextYear(month, auxDate));
     for(let date = 1; date <= getLastDayOfMonth(); date++) {
 
         // case 1: fixed mass

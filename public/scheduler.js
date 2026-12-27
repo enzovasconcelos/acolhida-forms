@@ -19,6 +19,16 @@ function mapNumberToDays(dia) {
     return dayInStr[date.getDay()];
 }
 
+const dayInStr = {
+        0: 'Domingo',
+        1: 'Segunda',
+        2: 'Terça',
+        3: 'Quarta',
+        4: 'Quinta',
+        5: 'Sexta',
+        6: 'Sábado',
+    };
+
 function getMonthFromUrl() {
     const queryString = window.location.search;
     const urlParams = new URLSearchParams(queryString);
@@ -69,7 +79,11 @@ function showLineup(lineup) {
         const missaDiv = document.createElement('div');
         const h4 = document.createElement('h4');
         const dayWeek = missa.diaDeMissa.horario.dia;
-        h4.innerText = `${mapNumberToDays(missa.dia)} ${missa.dia}/${monthSelected + 1}/2026 ${missa.horario}`;
+        if (missa.dia == 1) {
+            const diaDebug = missa.diaDeMissa.horario.dia;
+            console.log(`dia: ${diaDebug} é na semana o dia ${dayInStr[diaDebug]}`);
+        }
+        h4.innerText = `${dayInStr[missa.diaDeMissa.horario.dia]} ${missa.dia}/${monthSelected + 1}/2027 ${missa.horario}`;
         const ul = document.createElement('ul');
         missa.escalacao.forEach(escalado => {
             const il = document.createElement('li');
@@ -103,6 +117,30 @@ function showStats(count) {
         }
     }
     container.appendChild(ul);
+
+    const oneTimeTitle = document.createElement('h4');
+    oneTimeTitle.innerText = "Serviram uma vez";
+    container.appendChild(oneTimeTitle);
+
+    const ulOnce = document.createElement('ul');
+    for (const [memberName, scheduledTimes] of Object.entries(count)) {
+        console.log(memberName);
+        console.log(scheduledTimes);
+        if (scheduledTimes == 1) {
+            const li = document.createElement('li');
+            li.innerHTML = 
+                `<a 
+                    href="${baseUrl}/availability?memberName=${memberName}&month=${monthSelected}" 
+                    target="_blank"
+                    class="link"
+                >
+                    ${memberName}
+                </a>`;
+            ulOnce.appendChild(li);
+        }
+    }
+    
+    container.appendChild(ulOnce);
     
     const twiceTitle = document.createElement('h4');
     twiceTitle.innerText = "Serviram duas vezes";

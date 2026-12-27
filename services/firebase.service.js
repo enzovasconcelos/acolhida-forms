@@ -7,6 +7,7 @@ import { getFirestore,
   deleteDoc, 
   query, 
   where, 
+  orderBy, 
   doc, 
   getDocs } 
 from 'firebase/firestore/lite';
@@ -164,7 +165,7 @@ const getMissasOfGroup = async (groupId) => {
     console.log('groupref: ', groupRef);
     return new Promise(async (resolve, reject) => {
         try {
-            const q = query(collection(db, 'missas'), where('grupo', '==', groupRef));
+            const q = query(collection(db, 'missas'), where('grupo', '==', groupRef), orderBy('date'));
             const docs = await getDocs(q);
             const missas = [];
             docs.forEach(d => {
@@ -296,7 +297,7 @@ export async function getAvailabilityOfMember(memberName, month) {
     
     const memberAvailability = [];
     const diaDeMissaPromises = [];
-    docs1.forEach(async d => {
+    docs1.forEach(d => {
         const data = d.data();
         memberAvailability.push(data);
         diaDeMissaPromises.push(getDoc(data.diaDeMissa));
@@ -314,6 +315,7 @@ export async function getAvailabilityOfMember(memberName, month) {
     );
     const docs2 = await getDocs(q2);
     docs2.forEach(async availability => {
+        console.log(availability);
         const mass = await getMassOfAvailability(availability.data());
         memberAvailability.push({
             dias: [mass.date.toDate().getDate()],

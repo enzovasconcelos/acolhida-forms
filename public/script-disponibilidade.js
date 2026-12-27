@@ -237,7 +237,8 @@ function addMissasOfGroup(idList, group) {
         label.innerText = `${mapIntToDayWeek[date.getDay()]}, dia ${String(date.getDate()).padStart(2, '0')}`
         label.innerText += `/${String(date.getMonth() + 1).padStart(2, '0')}`;
         const minutesStr = date.getMinutes() == 0 ? '' : `:${String(date.getMinutes()).padStart(2, '0')}`;
-        label.innerText += `, às ${String(date.getHours()).padStart(2, '0')}h${minutesStr} (${m.description})`;
+        label.innerText += `, às ${String(date.getHours()).padStart(2, '0')}h${minutesStr}`;
+        label.innerText += m.description ? ` (${m.description})` : "";
         li.appendChild(input);
         li.appendChild(label);
         li.classList.add("group__list__item");
