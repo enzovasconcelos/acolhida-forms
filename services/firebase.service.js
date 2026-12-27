@@ -308,6 +308,7 @@ export async function getAvailabilityOfMember(memberName, month) {
         memberAvailability[i].diaDeMissa = massDays[i].data();
     }
     
+    const utcOffset = 3;
     const q2 = query(
         collection(db, collectionsName.disponibilidadesMissa),
         where('monthSelected', '==', month),
@@ -321,7 +322,7 @@ export async function getAvailabilityOfMember(memberName, month) {
             dias: [mass.date.toDate().getDate()],
             diaDeMissa: {
                 horario: {
-                    hora: mass.date.toDate().getHours(),
+                    hora: mass.date.toDate().getUTCHours() - utcOffset,
                     minutos: mass.date.toDate().getMinutes(),
                     dia: mass.date.toDate().getDay()
                 }
