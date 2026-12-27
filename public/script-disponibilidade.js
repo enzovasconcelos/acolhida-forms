@@ -343,6 +343,9 @@ function showDaysSelected (id) {
     console.log(lastDayOfMonth);
     for(let i = 1; i <= lastDayOfMonth; i++) {
         let auxDate = new Date();
+        if(monthSelected < auxDate.getMonth()) {
+            auxDate.setYear(auxDate.getFullYear() + 1);
+        }
         auxDate.setMonth(monthSelected);
         auxDate.setDate(i);
         if(auxDate.getDay() == daySelected.horario.dia) {
