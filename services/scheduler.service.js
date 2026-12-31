@@ -38,6 +38,7 @@ const getFixedMassesOfDay = (fixedMasses, date) => {
 };
 
 const buildMissas = async (month) => {
+    const utcoffset = 3;
     const missas = [];
     const diasDeMissa = await getDiasDeMissa();
     const fixedMasses = await getFixedMasses();
@@ -55,7 +56,7 @@ const buildMissas = async (month) => {
         if(fixedMass != null) {
             console.log(`get fixed mass in day ${date}: ${fixedMass.id}`);
             const horario = {
-                hora: fixedMass.date.toDate().getHours(),
+                hora: fixedMass.date.toDate().getUTCHours() - utcoffset,
                 minutos: fixedMass.date.toDate().getMinutes(),
                 dia: fixedMass.date.toDate().getDay()
             };
