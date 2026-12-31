@@ -165,6 +165,31 @@ function showStats(count) {
     }
     
     container.appendChild(ulTwice);
+    
+    
+    const treeTimeTitle = document.createElement('h4');
+    treeTimeTitle.innerText = "Serviram três vezes";
+    container.appendChild(treeTimeTitle);
+    
+    const ulTreeTime = document.createElement('ul');
+    for (const [memberName, scheduledTimes] of Object.entries(count)) {
+        console.log(memberName);
+        console.log(scheduledTimes);
+        if (scheduledTimes == 3) {
+            const li = document.createElement('li');
+            li.innerHTML = 
+                `<a 
+                    href="${baseUrl}/availability?memberName=${memberName}&month=${monthSelected}" 
+                    target="_blank"
+                    class="link"
+                >
+                    ${memberName}
+                </a>`;
+            ulTreeTime.appendChild(li);
+        }
+    }
+    
+    container.appendChild(ulTreeTime);
 }
 
 main();

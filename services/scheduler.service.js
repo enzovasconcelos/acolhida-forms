@@ -1,7 +1,7 @@
 import { getDiasDeMissa, getDisponiveisDia, getFixedMasses, getDisponiveisOfFixedMass } from './firebase.service.js';
 
 const LIMITE_SERVINDO = 4;
-const LIMITE_ESCALACAO = 2;
+const LIMITE_ESCALACAO = 3;
 const MONTHS_THAT_HAVE_31_DAYS = [0, 2, 4, 6, 7, 9, 11];
 
 const getLastDayOfMonth = (monthSelected) => {
